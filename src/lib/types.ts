@@ -49,5 +49,4 @@ export interface UsageRecord {
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
-  demo: boolean;
 }

@@ -39,7 +39,6 @@ h2 { font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 0.5
 .hint { color: var(--muted); font-size: 0.88rem; margin: 0.3rem 0 0.6rem; }
 .meta { color: var(--muted); font-size: 0.82rem; }
 .error { color: var(--high); }
-.banner { background: var(--accent-soft); border: 1px solid #c9d8e8; border-radius: var(--radius); padding: 0.7rem 1rem; margin-bottom: 1rem; font-size: 0.92rem; }
 .banner-error { background: var(--high-soft); border: 1px solid #f1c4bf; border-radius: var(--radius); padding: 0.7rem 1rem; margin-bottom: 1rem; }
 
 button, .button { font: inherit; font-size: 0.9rem; border-radius: 8px; padding: 0.45rem 0.9rem; cursor: pointer; border: 1px solid transparent; text-decoration: none; display: inline-block; }
@@ -65,9 +64,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #9fbadb; border-c
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 @media (max-width: 600px) { .grid3 { grid-template-columns: 1fr; } }
 
-.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
-.toggle button { border-radius: 0; background: transparent; color: var(--muted); }
-.toggle button.on { background: var(--accent); color: var(--accent-ink); }
 .settings { margin-bottom: 1rem; max-width: 640px; }
 
 .dropzone { border: 2px dashed var(--line); border-radius: var(--radius); padding: 1rem; text-align: center; }

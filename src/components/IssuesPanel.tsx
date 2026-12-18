@@ -4,27 +4,18 @@ import type { Issue, Review } from "../lib/types";
 interface Props {
   review: Review;
   checked: Set<string>;
-  demo: boolean;
   onToggle: (id: string) => void;
   onSetAll: (ids: string[]) => void;
 }
 
 const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 } as const;
 
-export function IssuesPanel({ review, checked, demo, onToggle, onSetAll }: Props) {
+export function IssuesPanel({ review, checked, onToggle, onSetAll }: Props) {
   const issues = [...review.issues].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
   const counts = { high: 0, medium: 0, low: 0 };
   issues.forEach((i) => counts[i.severity]++);
   const fromPlaybook = issues.filter((i) => i.source === "playbook").length;
 
-  function exportJson() {
-    const blob = new Blob([JSON.stringify(review, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "review-results.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
 
   return (
     <section className="card">
@@ -33,7 +24,6 @@ export function IssuesPanel({ review, checked, demo, onToggle, onSetAll }: Props
         <div className="row">
           <button className="ghost" onClick={() => onSetAll(issues.map((i) => i.id))}>Select all</button>
           <button className="ghost" onClick={() => onSetAll([])}>Clear</button>
-          {!demo && <button className="ghost" onClick={exportJson} title="Download these results as JSON">Export results</button>}
         </div>
       </div>
       <div className="assessment">

@@ -41,7 +41,6 @@ function usageRecord(label: string, response: { model: string; usage: { input_to
     inputTokens: input_tokens,
     outputTokens: output_tokens,
     costUsd: costUsd(response.model, input_tokens, output_tokens),
-    demo: false,
   };
 }
 
