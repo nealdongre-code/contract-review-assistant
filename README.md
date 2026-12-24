@@ -53,4 +53,4 @@ Open the printed URL, switch to **Live**, and add an API key from the [Claude Co
 
 ## Refreshing the demo results
 
-After a live review of a sample contract, click **Export results** to download the JSON, then paste it into `src/demo/reviews.ts` in place of that contract's example review. Then update the Demo mode wording in `src/App.tsx` and this README.
+After a live review of a sample contract, click **Export results** to download the JSON, then paste it into `src/demo/reviews.ts` in place of that contract's example review. Then update the Demo mode wording in `src/components/DemoBanner.tsx` and this README.

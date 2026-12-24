@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ContractPanel } from "./components/ContractPanel";
+import { DemoBanner } from "./components/DemoBanner";
 import { EmailPanel } from "./components/EmailPanel";
 import { IssuesPanel } from "./components/IssuesPanel";
 import { PlaybookPanel } from "./components/PlaybookPanel";
@@ -166,11 +167,7 @@ export default function App() {
       </header>
 
       {demo && (
-        <div className="banner">
-          <strong>Demo mode.</strong> Try the full workflow on fictional sample contracts. The flagged issues are example results prepared
-          in advance for the sample playbook, not a live AI review, so playbook edits do not change them. No API key is needed and nothing
-          is sent anywhere. Switch to <strong>Live</strong> to have Claude review a contract using your own API key.
-        </div>
+        <DemoBanner />
       )}
 
       {showSettings && (

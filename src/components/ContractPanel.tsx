@@ -89,7 +89,7 @@ export function ContractPanel(props: Props) {
         <p className="hint">Demo mode only has saved results for the three sample contracts. Switch to Live mode to review your own file.</p>
       )}
       <div className="row spread actions">
-        <span className="meta">{props.demo ? "Demo mode: no API call, no cost" : `Estimated cost: ${props.estimatedCost}`}</span>
+        <span className="meta">{props.demo ? "Demo mode: no API key needed, no cost" : `Estimated cost: ${props.estimatedCost}`}</span>
         <button className="primary" disabled={!props.contractText || props.busy || !!unknownInDemo} onClick={props.onReview}>
           {props.busy ? "Reviewing..." : "Review contract"}
         </button>
