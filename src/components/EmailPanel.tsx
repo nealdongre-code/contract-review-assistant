@@ -3,6 +3,7 @@ import type { Audience, EmailDraft } from "../lib/types";
 
 interface Props {
   selectedCount: number;
+  demo: boolean;
   busy: boolean;
   draft: EmailDraft | null;
   estimatedCost: string;
@@ -50,7 +51,7 @@ export function EmailPanel(props: Props) {
         </label>
       </div>
       <div className="row spread actions">
-        <span className="meta">Estimated cost: {props.estimatedCost}</span>
+        <span className="meta">{props.demo ? "Demo mode: written from a template, no cost" : `Estimated cost: ${props.estimatedCost}`}</span>
         <button
           className="primary"
           disabled={props.selectedCount === 0 || props.busy}
