@@ -5,14 +5,17 @@ import { IssuesPanel } from "./components/IssuesPanel";
 import { PlaybookPanel } from "./components/PlaybookPanel";
 import { SettingsPanel } from "./components/SettingsPanel";
 import { UsageBar } from "./components/UsageBar";
-import { DEFAULT_PLAYBOOK } from "./lib/samples";
+import { DEFAULT_PLAYBOOK, SAMPLE_CONTRACTS, savedReview, templateEmail } from "./demo/demoData";
 import { draftEmail, friendlyError, reviewContract } from "./lib/claude";
 import { DEFAULT_MODEL, MODELS, costUsd, estimateTokens, formatUsd } from "./lib/pricing";
 import * as store from "./lib/storage";
 import type { Audience, EmailDraft, Playbook, Review, UsageRecord } from "./lib/types";
 
+type Mode = "demo" | "live";
+
 export default function App() {
-  const [showSettings, setShowSettings] = useState(() => !store.loadApiKey());
+  const [mode, setMode] = useState<Mode>(() => (store.loadApiKey() ? "live" : "demo"));
+  const [showSettings, setShowSettings] = useState(false);
   const [apiKey, setApiKey] = useState(store.loadApiKey);
   const [remember, setRemember] = useState(() => !!store.loadApiKey());
   const [model, setModel] = useState(() => {
@@ -26,6 +29,7 @@ export default function App() {
 
   const [contractName, setContractName] = useState("");
   const [contractText, setContractText] = useState("");
+  const [sampleId, setSampleId] = useState<string | null>(null);
 
   const [review, setReview] = useState<Review | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
@@ -33,6 +37,8 @@ export default function App() {
   const [busy, setBusy] = useState<"review" | "email" | null>(null);
   const [error, setError] = useState("");
   const [usage, setUsage] = useState<UsageRecord[]>([]);
+
+  const demo = mode === "demo";
 
   useEffect(() => store.savePlaybooks(playbooks), [playbooks]);
   useEffect(() => store.saveApiKey(apiKey, remember), [apiKey, remember]);
@@ -52,19 +58,37 @@ export default function App() {
     setError("");
   }
 
-  function handleContract(name: string, text: string) {
+  function handleContract(name: string, text: string, id: string | null) {
     setContractName(name);
     setContractText(text);
+    setSampleId(id);
     resetResults();
+  }
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    resetResults();
+    if (next === "live" && !apiKey) setShowSettings(true);
   }
 
   async function handleReview() {
     setError("");
     setEmail(null);
     setChecked(new Set());
+    if (demo) {
+      const id = sampleId ?? SAMPLE_CONTRACTS.find((s) => s.text === contractText)?.id;
+      const saved = id ? savedReview(id) : null;
+      if (!saved) return setError("Demo mode only has saved results for the sample contracts.");
+      setBusy("review");
+      await new Promise((r) => setTimeout(r, 1200)); // a short pause so the demo feels like a review
+      setReview(saved);
+      setUsage((u) => [...u, { label: "Contract review", model, inputTokens: 0, outputTokens: 0, costUsd: 0, demo: true }]);
+      setBusy(null);
+      return;
+    }
     if (!apiKey) {
       setShowSettings(true);
-      return setError("Add your Anthropic API key in Settings to run a review.");
+      return setError("Add your Anthropic API key in Settings to run a live review.");
     }
     setBusy("review");
     setReview(null);
@@ -83,6 +107,11 @@ export default function App() {
     if (!review) return;
     const issues = review.issues.filter((i) => checked.has(i.id));
     setError("");
+    if (demo) {
+      setEmail(templateEmail({ review, issues, ...opts }));
+      setUsage((u) => [...u, { label: "Email draft", model, inputTokens: 0, outputTokens: 0, costUsd: 0, demo: true }]);
+      return;
+    }
     setBusy("email");
     try {
       const result = await draftEmail({ apiKey, model, review, issues, ...opts });
@@ -128,9 +157,21 @@ export default function App() {
           <p className="tagline">Plain-English playbooks · Claude-powered review · Summary emails you control</p>
         </div>
         <div className="row">
+          <div className="toggle" role="group" aria-label="Mode">
+            <button className={demo ? "on" : ""} onClick={() => switchMode("demo")}>Demo</button>
+            <button className={!demo ? "on" : ""} onClick={() => switchMode("live")}>Live</button>
+          </div>
           <button className="secondary" onClick={() => setShowSettings(!showSettings)}>Settings</button>
         </div>
       </header>
+
+      {demo && (
+        <div className="banner">
+          <strong>Demo mode.</strong> Try the full workflow on fictional sample contracts. The flagged issues are example results prepared
+          in advance for the sample playbook, not a live AI review, so playbook edits do not change them. No API key is needed and nothing
+          is sent anywhere. Switch to <strong>Live</strong> to have Claude review a contract using your own API key.
+        </div>
+      )}
 
       {showSettings && (
         <SettingsPanel
@@ -159,6 +200,7 @@ export default function App() {
           <ContractPanel
             contractName={contractName}
             contractText={contractText}
+            demo={demo}
             busy={busy === "review"}
             estimatedCost={reviewEstimate}
             onContract={handleContract}
@@ -169,7 +211,7 @@ export default function App() {
           {busy === "review" && (
             <section className="card loading">
               <div className="spinner" />
-              <p>Claude is reviewing the contract against your playbook. This usually takes 30 to 90 seconds...</p>
+              <p>{demo ? "Loading the example review..." : "Claude is reviewing the contract against your playbook. This usually takes 30 to 90 seconds..."}</p>
             </section>
           )}
           {!review && busy !== "review" && (
@@ -185,9 +227,10 @@ export default function App() {
           )}
           {review && (
             <>
-              <IssuesPanel review={review} checked={checked} onToggle={toggle} onSetAll={(ids) => setChecked(new Set(ids))} />
+              <IssuesPanel review={review} checked={checked} demo={demo} onToggle={toggle} onSetAll={(ids) => setChecked(new Set(ids))} />
               <EmailPanel
                 selectedCount={checked.size}
+                demo={demo}
                 busy={busy === "email"}
                 draft={email}
                 estimatedCost={emailEstimate}
@@ -201,7 +244,8 @@ export default function App() {
 
       <UsageBar records={usage} />
       <p className="footnote">
-        Built with Claude. Sample contracts are fictional. Not legal advice.
+        Built with Claude. Sample contracts are fictional. Not legal advice.{" "}
+        <a href="https://github.com/nealdongre-code/contract-review-assistant" target="_blank" rel="noreferrer">Source on GitHub</a>
       </p>
     </div>
   );

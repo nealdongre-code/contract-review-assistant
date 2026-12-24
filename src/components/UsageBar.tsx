@@ -2,7 +2,7 @@ import { formatUsd } from "../lib/pricing";
 import type { UsageRecord } from "../lib/types";
 
 export function UsageBar({ records }: { records: UsageRecord[] }) {
-  const live = records;
+  const live = records.filter((r) => !r.demo);
   const totalIn = live.reduce((s, r) => s + r.inputTokens, 0);
   const totalOut = live.reduce((s, r) => s + r.outputTokens, 0);
   const totalCost = live.reduce((s, r) => s + r.costUsd, 0);
@@ -16,7 +16,7 @@ export function UsageBar({ records }: { records: UsageRecord[] }) {
       {last && (
         <div className="meta">
           Last: {last.label}
-          {` · ${last.model} · ${last.inputTokens.toLocaleString()} in / ${last.outputTokens.toLocaleString()} out · ${formatUsd(last.costUsd)}`}
+          {last.demo ? " (demo, no API call)" : ` · ${last.model} · ${last.inputTokens.toLocaleString()} in / ${last.outputTokens.toLocaleString()} out · ${formatUsd(last.costUsd)}`}
         </div>
       )}
     </footer>

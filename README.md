@@ -2,6 +2,8 @@
 
 A web app that reviews contracts the way an in-house lawyer does: against a **playbook of rules written in plain English**, plus **Claude's own legal analysis**. You pick which flagged issues matter, and it drafts a **summary email** from just those issues for you to edit and send.
 
+**Live demo:** https://nealdongre-code.github.io/contract-review-assistant/
+
 > All sample contracts in this repo are fictional and contain no real client or confidential information. Nothing here is legal advice.
 
 ## What it does
@@ -22,9 +24,9 @@ A usage bar shows the tokens and cost of every Claude call.
 | AI | Claude API via the official Anthropic TypeScript SDK | Structured outputs return issues as validated JSON |
 | Model | Claude Sonnet 5.5 by default, Opus 5.5 optional | Strong legal reasoning at low cost |
 | File parsing | pdf.js and mammoth.js | Everything stays in the browser |
-| Hosting | Runs locally on your own computer | Private, no server to maintain |
+| Hosting | GitHub Pages | Free, no server |
 
-**No server, no shared key.** The browser calls the Claude API directly with your own API key, stored only in your browser. Contracts never leave your machine except to go to the Claude API.
+**No server, no shared key.** The browser calls the Claude API directly with the user's own API key, stored only in that browser. Visitors without a key use **Demo mode**, which shows example results prepared in advance for the sample contracts (not a live AI review), so the public site can never run up anyone's API bill.
 
 **Structured outputs.** The review prompt asks Claude for a schema defined in [`src/lib/types.ts`](src/lib/types.ts) with Zod. The API guarantees the response matches it, so the checklist UI never breaks on malformed output.
 
@@ -34,6 +36,7 @@ A usage bar shows the tokens and cost of every Claude call.
 - [`src/lib/types.ts`](src/lib/types.ts): the issue and email schemas
 - [`src/lib/pricing.ts`](src/lib/pricing.ts): model prices and cost calculation
 - [`samples/`](samples/): the fictional contracts and the sample playbook
+- [`src/demo/reviews.ts`](src/demo/reviews.ts): example results used by Demo mode
 
 ## Cost
 
@@ -46,4 +49,8 @@ npm install
 npm run dev
 ```
 
-Open the printed URL (usually http://localhost:5173) and add an API key from the [Claude Console](https://platform.claude.com/settings/keys) under **Settings**.
+Open the printed URL, switch to **Live**, and add an API key from the [Claude Console](https://platform.claude.com/settings/keys) under **Settings**.
+
+## Refreshing the demo results
+
+After a live review of a sample contract, click **Export results** to download the JSON, then paste it into `src/demo/reviews.ts` in place of that contract's example review. Then update the Demo mode wording in `src/App.tsx` and this README.
